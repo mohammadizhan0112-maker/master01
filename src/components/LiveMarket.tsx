@@ -157,8 +157,20 @@ export default function LiveMarket({ isDashboard = false }: { isDashboard?: bool
   };
 
   return (
-    <section className={`${isDashboard ? 'py-0' : 'py-24 bg-main border-t border-main'} relative`}>
-      <div className={isDashboard ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}>
+    <section className={`${isDashboard ? 'py-0' : 'py-24 bg-main border-t border-main'} relative overflow-hidden`}>
+      {/* Abstract Background Elements */}
+      {!isDashboard && (
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-[120px] -mr-64 -mt-64" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[120px] -ml-64 -mb-64" />
+          
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.02] select-none">
+            <Activity className="w-[600px] h-[600px] text-main" />
+          </div>
+        </div>
+      )}
+
+      <div className={isDashboard ? '' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10'}>
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div className="max-w-2xl">
             <motion.div

@@ -1,9 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, TrendingUp, ShieldCheck, Zap } from 'lucide-react';
 import { BTCLogo, ETHLogo, SOLLogo } from './CryptoLogos';
+import { supabase } from '../supabaseClient';
+import { useNavigate } from 'react-router-dom';
 
 export default function Hero() {
+  const [session, setSession] = useState<any>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
   return (
     <section className="relative min-h-screen pt-32 pb-20 overflow-hidden flex items-center">
       {/* Background Effects */}
@@ -54,10 +73,16 @@ export default function Hero() {
               className="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6"
             >
               <button 
-                onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+                onClick={() => {
+                  if (session) {
+                    navigate('/dashboard');
+                  } else {
+                    window.dispatchEvent(new CustomEvent('open-auth', { detail: { mode: 'login' } }));
+                  }
+                }}
                 className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-black px-8 py-4 rounded-full font-bold text-lg transition-all duration-300 hover:scale-105 hover:shadow-[0_0_50px_rgba(16,185,129,0.6)] active:scale-95 flex items-center justify-center space-x-2 group relative overflow-hidden"
               >
-                <span className="relative z-10">How it works</span>
+                <span className="relative z-10">{session ? 'Go to Dashboard' : 'Login'}</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform relative z-10" />
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
               </button>
@@ -67,14 +92,14 @@ export default function Hero() {
                   {[1, 2, 3, 4].map((i) => (
                     <img key={i} src={`https://images.unsplash.com/photo-${[
                       '1535713875002-d1d0cf377fde',
-                      '1494790108377-be9c29b29330',
-                      '1599566152163-af707394576f',
-                      '1580489944761-15a19d654956'
+                      '1527980965255-d3b416303d12',
+                      '1438761681033-6461ffad8d80',
+                      '1500648767791-00dcc994a43e'
                     ][i-1]}?w=100&h=100&fit=crop`} alt="User" className="w-10 h-10 rounded-full border-2 border-main object-cover shadow-lg" referrerPolicy="no-referrer" />
                   ))}
                 </div>
                 <div>
-                  <div className="text-main font-bold text-glow-emerald">100k+</div>
+                  <div className="text-main font-bold text-glow-emerald">100K+</div>
                   <div className="text-xs uppercase tracking-widest font-medium opacity-70">Active Traders</div>
                 </div>
               </div>

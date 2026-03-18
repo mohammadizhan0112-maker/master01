@@ -5,7 +5,6 @@ import LiveMarket from '../components/LiveMarket';
 import StrategiesSection from '../components/StrategiesSection';
 import Features from '../components/Features';
 import Footer from '../components/Footer';
-import LiveSupport from '../components/LiveSupport';
 
 export default function Landing() {
   return (
@@ -18,7 +17,6 @@ export default function Landing() {
         <Features />
       </main>
       <Footer />
-      <LiveSupport />
     </div>
   );
 }

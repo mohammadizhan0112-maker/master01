@@ -320,7 +320,7 @@ export default function DashboardLayout({ children, session }: { children: React
         </div>
 
         {/* Mobile Bottom Navigation */}
-        <div className="md:hidden fixed bottom-0 left-0 right-0 glass-card border-t border-main px-6 py-4 flex justify-between items-center z-50">
+        <div className="md:hidden fixed bottom-0 left-0 right-0 bg-card border-t border-main px-4 py-3 flex justify-around items-center z-50 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
@@ -328,28 +328,34 @@ export default function DashboardLayout({ children, session }: { children: React
               <Link 
                 key={item.name}
                 to={item.path} 
-                className={`flex flex-col items-center space-y-1 transition-colors ${
-                  isActive ? 'text-emerald-500' : 'text-muted hover:text-main'
+                className={`flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all duration-300 ${
+                  isActive 
+                    ? 'bg-emerald-500/10 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)] border border-emerald-500/20' 
+                    : 'text-muted hover:text-main hover:bg-muted'
                 }`}
               >
-                <Icon className="w-6 h-6" />
-                <span className="text-[10px] font-medium">{item.name}</span>
+                <Icon className={`w-5 h-5 ${isActive ? 'drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]' : ''}`} />
+                <span className="text-[10px] font-medium mt-1">{item.name}</span>
               </Link>
             );
           })}
           {isAdmin && (
             <Link 
               to="/admin" 
-              className={`flex flex-col items-center space-y-1 transition-colors ${
-                location.pathname === '/admin' ? 'text-emerald-500' : 'text-muted hover:text-main'
+              className={`flex flex-col items-center justify-center w-16 h-14 rounded-2xl transition-all duration-300 ${
+                location.pathname === '/admin' 
+                  ? 'bg-emerald-500/10 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)] border border-emerald-500/20' 
+                  : 'text-muted hover:text-main hover:bg-muted'
               }`}
             >
-              <Users className="w-6 h-6" />
-              <span className="text-[10px] font-medium">Admin</span>
+              <Users className={`w-5 h-5 ${location.pathname === '/admin' ? 'drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]' : ''}`} />
+              <span className="text-[10px] font-medium mt-1">Admin</span>
             </Link>
           )}
         </div>
-        <LiveSupport />
+        <div className="hidden md:block">
+          <LiveSupport />
+        </div>
         <CompleteProfileModal 
           isOpen={showCompleteProfile} 
           session={session} 

@@ -474,7 +474,43 @@ export default function Dashboard({ session }: { session: any }) {
               ))}
             </div>
           </div>
-          <div className="h-[300px] w-full">
+          <div className="h-[300px] w-full relative group/chart">
+            {/* Abstract Aesthetic Elements */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {/* Technical Grid Pattern */}
+              <div className="absolute inset-0 opacity-[0.03]" 
+                   style={{ backgroundImage: 'radial-gradient(circle, var(--text-main) 1px, transparent 1px)', backgroundSize: '30px 30px' }} 
+              />
+              
+              <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-emerald-500/5 rounded-full blur-3xl animate-pulse" />
+              <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-blue-500/5 rounded-full blur-3xl animate-pulse delay-700" />
+              
+              {/* Floating Symbols */}
+              <motion.div 
+                animate={{ y: [0, -10, 0], rotate: [0, 5, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute top-10 right-20 opacity-10"
+              >
+                <TrendingUp className="w-12 h-12 text-emerald-500" />
+              </motion.div>
+              
+              <motion.div 
+                animate={{ y: [0, 10, 0], rotate: [0, -5, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="absolute bottom-10 left-20 opacity-10"
+              >
+                <Activity className="w-10 h-10 text-blue-500" />
+              </motion.div>
+
+              {/* Watermark Logo */}
+              <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] select-none pointer-events-none">
+                <div className="flex flex-col items-center">
+                  <TrendingUp className="w-48 h-48 text-main" />
+                  <span className="text-4xl font-display font-bold tracking-[0.5em] uppercase mt-4">.</span>
+                </div>
+              </div>
+            </div>
+
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={convertedChartData} margin={{ top: 5, right: 0, left: 0, bottom: 0 }}>
                 <defs>

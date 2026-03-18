@@ -46,7 +46,16 @@ export default function Header() {
       if (session) fetchProfile(session.user.id);
     });
 
-    return () => subscription.unsubscribe();
+    const handleOpenAuth = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      openAuth(customEvent.detail?.mode || 'signup');
+    };
+    window.addEventListener('open-auth', handleOpenAuth);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener('open-auth', handleOpenAuth);
+    };
   }, []);
 
   const openAuth = (mode: 'login' | 'signup') => {
@@ -63,7 +72,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-40 glass-card">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-xl border-b border-main shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
@@ -98,16 +107,16 @@ export default function Header() {
             </nav>
 
             {/* Right side buttons */}
-            <div className="hidden md:flex items-center space-x-6">
-              <button className="text-muted hover:text-emerald-400 transition-all duration-300 hover:scale-125">
+            <div className="flex items-center space-x-3 md:space-x-6">
+              <button className="hidden md:block text-muted hover:text-emerald-400 transition-all duration-300 hover:scale-125">
                 <Search className="w-5 h-5" />
               </button>
-              <button onClick={toggleTheme} className="text-muted hover:text-emerald-400 transition-all duration-300 hover:scale-125 hover:rotate-12">
+              <button onClick={toggleTheme} className="hidden md:block text-muted hover:text-emerald-400 transition-all duration-300 hover:scale-125 hover:rotate-12">
                 {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
               
               {session ? (
-                <div className="relative">
+                <div className="relative hidden md:block">
                   <button 
                     onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                     className="flex items-center space-x-2 hover:bg-muted p-1.5 rounded-xl transition-colors"
@@ -171,23 +180,25 @@ export default function Header() {
                   )}
                 </div>
               ) : (
-                <div className="flex items-center space-x-4">
-                  <button onClick={() => openAuth('login')} className="text-muted hover:text-emerald-400 transition-all duration-300 hover:-translate-y-1 text-sm font-medium">Log In</button>
-                  <button onClick={() => openAuth('signup')} className="bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-110 hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95">
-                    Sign Up
+                <div className="flex items-center">
+                  <button 
+                    onClick={() => openAuth('login')} 
+                    className="bg-emerald-500 hover:bg-emerald-400 text-white px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 hover:scale-110 hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95 whitespace-nowrap"
+                  >
+                    Login
                   </button>
                 </div>
               )}
-            </div>
 
-            {/* Mobile menu button */}
-            <div className="md:hidden flex items-center space-x-4">
-              <button className="text-muted hover:text-main transition-colors">
-                <Search className="w-5 h-5" />
-              </button>
-              <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-muted hover:text-main transition-colors">
-                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
+              {/* Mobile menu button */}
+              <div className="md:hidden flex items-center space-x-3 pl-1">
+                <button className="text-muted hover:text-main transition-colors p-2 rounded-lg hover:bg-muted">
+                  <Search className="w-5 h-5" />
+                </button>
+                <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-main bg-muted hover:bg-main/10 transition-colors p-2 rounded-lg border border-main">
+                  {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -219,35 +230,37 @@ export default function Header() {
                   <span className="text-sm font-medium">Theme</span>
                 </button>
               </div>
-              <div className="pt-4 flex flex-col space-y-3 px-3">
-                {session ? (
-                  <>
-                    <div className="px-3 py-2 mb-2 flex items-center space-x-3 bg-muted rounded-xl">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-black font-bold text-sm no-invert">
-                        {(profile?.full_name || session.user.email || 'U').charAt(0).toUpperCase()}
-                      </div>
-                      <span className="text-sm font-medium text-main truncate">{profile?.full_name || session.user.email}</span>
+              {session ? (
+                <div className="pt-4 flex flex-col space-y-3 px-3">
+                  <div className="px-3 py-2 mb-2 flex items-center space-x-3 bg-muted rounded-xl">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-black font-bold text-sm no-invert">
+                      {(profile?.full_name || session.user.email || 'U').charAt(0).toUpperCase()}
                     </div>
-                    <button onClick={() => { navigate('/dashboard'); setIsMenuOpen(false); }} className="w-full text-left text-muted hover:text-main py-3 px-4 border border-main rounded-xl font-medium flex items-center space-x-3">
-                      <LayoutDashboard className="w-4 h-4" />
-                      <span>Dashboard</span>
-                    </button>
-                    <button onClick={() => { navigate('/settings'); setIsMenuOpen(false); }} className="w-full text-left text-muted hover:text-main py-3 px-4 border border-main rounded-xl font-medium flex items-center space-x-3">
-                      <Settings className="w-4 h-4" />
-                      <span>Settings</span>
-                    </button>
-                    <button onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="w-full text-left bg-muted hover:bg-main/10 text-red-400 py-3 px-4 rounded-xl font-medium flex items-center space-x-3">
-                      <LogOut className="w-4 h-4" />
-                      <span>Sign Out</span>
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button onClick={() => openAuth('login')} className="w-full text-center text-muted hover:text-main py-3 border border-main rounded-xl font-medium">Log In</button>
-                    <button onClick={() => openAuth('signup')} className="w-full text-center bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-medium">Sign Up</button>
-                  </>
-                )}
-              </div>
+                    <span className="text-sm font-medium text-main truncate">{profile?.full_name || session.user.email}</span>
+                  </div>
+                  <button onClick={() => { navigate('/dashboard'); setIsMenuOpen(false); }} className="w-full text-left text-muted hover:text-main py-3 px-4 border border-main rounded-xl font-medium flex items-center space-x-3">
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span>Dashboard</span>
+                  </button>
+                  <button onClick={() => { navigate('/settings'); setIsMenuOpen(false); }} className="w-full text-left text-muted hover:text-main py-3 px-4 border border-main rounded-xl font-medium flex items-center space-x-3">
+                    <Settings className="w-4 h-4" />
+                    <span>Settings</span>
+                  </button>
+                  <button onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="w-full text-left bg-muted hover:bg-main/10 text-red-400 py-3 px-4 rounded-xl font-medium flex items-center space-x-3">
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="pt-6 px-3">
+                  <button 
+                    onClick={() => openAuth('login')} 
+                    className="w-full bg-emerald-500 hover:bg-emerald-400 text-white py-4 rounded-xl font-bold transition-all shadow-lg active:scale-95"
+                  >
+                    Login
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
